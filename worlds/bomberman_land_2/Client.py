@@ -209,8 +209,9 @@ class BombermanLand2Client(BizHawkClient):
             if location == 286:
                 stampcount += 1
         if stampcount == 10:
-            if read_results[339] & 0x08: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [287]}])
-            stampsdone = 1
+            if read_results[339] & 0x08:
+                await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [287]}])
+                stampsdone = 1
 
         shop_byte_read = read_results[339] & 0xF0
         shop_seen_byte = (
@@ -324,7 +325,7 @@ class BombermanLand2Client(BizHawkClient):
         await bizhawk.guarded_write(ctx.bizhawk_ctx, [(0x20AE8E2, third_item_byte.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)], [(0x20AE8E2, read_results[322].to_bytes(1,"little"), BIZHAWK_ARM9_DOMAIN)])
 
     async def check_minigames(self, ctx: "BizHawkClientContext", read_results) -> None:
-        for minigame in range(1,45):
+        for minigame in range(1,46):
             if read_results[267 + minigame] & 0x01:
                 await ctx.send_msgs([{
                     "cmd": "LocationChecks",
@@ -374,7 +375,7 @@ class BombermanLand2Client(BizHawkClient):
         if read_results[100] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [238]}])
 
         if read_results[78] & 0x08: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [248]}]) #Star Chests
-        if read_results[80] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [255]}])
+        if read_results[80] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [255]}])
         if read_results[80] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [256]}])
 
         if read_results[109] & 0x10: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [260]}]) #Sun Chests
@@ -398,9 +399,9 @@ class BombermanLand2Client(BizHawkClient):
         if read_results[106] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [228]}]) #Find Evil Key
         if read_results[90] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [228]}]) #Find Evil Key
         if read_results[170] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [233]}]) #Lightning Piece Moon
-        if read_results[184] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [234]}]) #Win Basketball Competition
+        if read_results[92] & 0x80: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [234]}]) #Win Basketball Competition
         if read_results[194] & 0x10: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [239]}]) #Deliver the Sage's Borrowed Hat
-        if read_results[182] & 0x10: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [240]}]) #Jack's Horse Returned
+        if read_results[182] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [240]}]) #Jack's Horse Returned
         if read_results[76] & 0x20: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [241]}]) #Star B Shake Tree
         if read_results[162] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [242]}]) #Lightning Piece Star
         if read_results[182] & 0x08: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [244]}]) #Win Soccer Comp
@@ -572,8 +573,9 @@ class BombermanLand2Client(BizHawkClient):
                     heart_byte1 = heart_byte1 | 0x20
                     pink += 1
         else: #All default to aqua because she is better - Fight me
-                heart_byte1 = heart_byte1 | 0x01
-                aqua += 1
+                if heart_count >= 1:
+                    heart_byte1 = heart_byte1 | 0x01
+                    aqua += 1
 
         if read_results[271] & 0x02: #Aqua Unicycle Tilt
                 await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [272]}])
@@ -640,13 +642,20 @@ class BombermanLand2Client(BizHawkClient):
         #that counting these will work properly for predicting the girl.
         if read_results[248] & 0x40:
             starbomb_antisoftlock_byte = read_results[179] | 0x02
-            await bizhawk.write(ctx.bizhawk_ctx, [(0x20AE853, starbomb_antisoftlock_byte.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
+            await bizhawk.guarded_write(ctx.bizhawk_ctx, [(0x20AE853, starbomb_antisoftlock_byte.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)],[(0x20AE853, read_results[179].to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)] )
             if aqua>=pink:
                 aqua_write = read_results[170] | 0x04
                 await bizhawk.write(ctx.bizhawk_ctx, [(0x20AE84A, aqua_write.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
             else:
                 pink_write = read_results[166]|0x10
                 await bizhawk.write(ctx.bizhawk_ctx, [(0x20AE846, pink_write.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
+            if read_results[269] & 0x02: #if unravel revel zombies already played
+                unravel_done = read_results[249] & 0xFD
+                await bizhawk.guarded_write(ctx.bizhawk_ctx, [(0x20AE899, unravel_done.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)], [(0x20AE899, read_results[249].to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
+            if read_results[106] & 0x01:
+                close_chest = read_results[106] & 0xFE
+                await bizhawk.guarded_write(ctx.bizhawk_ctx, [(0x20AE80A, close_chest.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)], [(0x20AE80A, read_results[106].to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
+
 
 
     async def give_keys(self, ctx: "BizHawkClientContext", items_received, read_results) -> None:
@@ -690,7 +699,10 @@ class BombermanLand2Client(BizHawkClient):
         await bizhawk.write(ctx.bizhawk_ctx, [(0x20AE86E, writecanboat.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
         if blessing == 1:
             writeblessing = read_results[179] | 0x20
-            await bizhawk.write(ctx.bizhawk_ctx,[(0x20AE853, writeblessing.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
+            await bizhawk.guarded_write(ctx.bizhawk_ctx,[(0x20AE853, writeblessing.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)], [(0x20AE853, read_results[179].to_bytes(1,"little"), BIZHAWK_ARM9_DOMAIN)])
+        else:
+            writeblessing = read_results[179] & 0xDF
+            await bizhawk.guarded_write(ctx.bizhawk_ctx,[(0x20AE853, writeblessing.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)], [(0x20AE853, read_results[179].to_bytes(1,"little"), BIZHAWK_ARM9_DOMAIN)])
 
 
 
