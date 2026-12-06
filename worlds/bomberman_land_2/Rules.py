@@ -75,7 +75,8 @@ def set_all_entrance_rules(world: BombermanLand2World) -> None:
     star1 = Has("Star Piece")
     world.set_rule(star_castle_a_gate,star1)
     has_bomb = Has("Regular Bomb")
-    world.set_rule(star_b_to_c,has_bomb)
+    can_do_soccer = CanReachLocation("Win Soccer Competition")
+    world.set_rule(star_b_to_c,has_bomb | can_do_soccer)
     earth3 = Has("Earth Piece", count=3)
     world.set_rule(star_castle_a_to_b,earth3)
     earth6 = Has("Earth Piece", count=6)
@@ -83,7 +84,7 @@ def set_all_entrance_rules(world: BombermanLand2World) -> None:
     sun5 = Has("Sun Piece", count=5)
     world.set_rule(star_castle_a_to_c,sun5)
     innertube = Has("Inner Tube")
-    world.set_rule(star_a_to_d,innertube & has_bomb) #Bomb is required because otherwise there is potential for softlocks
+    world.set_rule(star_a_to_d,innertube & (has_bomb | can_do_soccer)) #Bomb is required because otherwise there is potential for softlocks
     star5 = Has("Star Piece", count=5)
     world.set_rule(star_a_to_moon_a,star5)
     moon3 = Has("Moon Piece", count=3)
@@ -114,7 +115,7 @@ def set_all_entrance_rules(world: BombermanLand2World) -> None:
     world.set_rule(sun_a_to_b,moon5)
     world.set_rule(moon_b_front_to_minecart,cart)
     boat = Has("Boat Ticket")
-    world.set_rule(sun_b_to_boat,boat & has_bomb) #bomb required to prevent softlock
+    world.set_rule(sun_b_to_boat,boat & (has_bomb | can_do_soccer)) #bomb required to prevent softlock
     sun2 = Has("Sun Piece", count=2)
     world.set_rule(sun_a_to_sun_tower_a,sun2 & earth2)
     cannon = Has("Cannon Open")
@@ -148,8 +149,14 @@ def set_all_entrance_rules(world: BombermanLand2World) -> None:
     evil_key = Has("Evil Key")
     mini_rescue = CanReachLocation("Rescue Mini Bomber")
     world.set_rule(evil_palace_a_back_to_b,pot & forest_key & evil_key & mini_rescue)
-    rainbow5 = Has("Rainbow Piece", count=5)
-    world.set_rule(evil_palace_b_to_exit,rainbow5)
+
+    if world.options.require_final_boss:
+        lightning10 =Has("Lightning Piece", count=10)
+        rainbow4 =Has("Rainbow Piece", count=4)
+        world.set_rule(evil_palace_b_to_exit,rainbow4 & lightning10)
+    else:
+        rainbow5 = Has("Rainbow Piece", count=5)
+        world.set_rule(evil_palace_b_to_exit,rainbow5)
     evil_hat = Has("Evil Hat")
     evil_cape = Has("Evil Cape")
     world.set_rule(evil_palace_b_to_c,evil_hat & evil_cape)
@@ -196,7 +203,11 @@ def set_all_entrance_rules(world: BombermanLand2World) -> None:
     moon_b_front_access = CanReachRegion("Moon B Front")
     moon_b_back_access = CanReachRegion("Moon B Back")
     fish = Has("Fishing Rod")
-    world.set_rule(circus_a_to_heart_4,stamp3)
+    if world.options.high_scores:
+        triple6 = Has("Triple Token",count=6)
+        world.set_rule(circus_a_to_heart_4,stamp3 & triple6)
+    else:
+        world.set_rule(circus_a_to_heart_4,stamp3)
     world.set_rule(moon_c_front_to_heart_4,stamp3 & circus_a_access & moon_d_access & moon_b_front_access & moon_b_back_access & fish)
     #heart 5
     heart4 = Has("Heart Piece", count=4)
@@ -205,9 +216,25 @@ def set_all_entrance_rules(world: BombermanLand2World) -> None:
     moon_a_access = CanReachRegion("Moon A")
     star_aab_access = CanReachRegion("Star AAB")
     world.set_rule(sun_b_to_heart_5, heart4 & sun10 & suna_access & moon_a_access)
-    world.set_rule(star_castle_a_stage_to_heart_5, heart4 & star_aab_access)
+    if world.options.high_scores:
+        triple7 = Has("Triple Token",count=7)
+        world.set_rule(star_castle_a_stage_to_heart_5, heart4 & star_aab_access & triple7)
+    else:
+        world.set_rule(star_castle_a_stage_to_heart_5, heart4 & star_aab_access)
 
 def set_all_location_rules(world: BombermanLand2World) -> None:
+    if world.options.high_scores:
+        triple5 = Has("Triple Token", count=5)
+        triple6 = Has("Triple Token", count=6)
+        triple7 = Has("Triple Token", count=7)
+        bought_worn_broom = world.get_location("Worn Broom Bought")
+        bought_minecart_ticket = world.get_location("Minecart Ticket Bought")
+        bought_boat_ticket = world.get_location("Boat Ticket Bought")
+        world.set_rule(bought_worn_broom, triple5)
+        world.set_rule(bought_minecart_ticket, triple5)
+        world.set_rule(bought_boat_ticket, triple5)
+
+
     Jumping_Rope_Access = CanReachLocation("Jumping Rope") #Star
     Unravel_Revel_Access = CanReachLocation("Unravel Revel") #Earth
     Acrobat_Wheel_Access = CanReachLocation("Acrobat Wheel") #Star
@@ -460,7 +487,7 @@ def set_all_location_rules(world: BombermanLand2World) -> None:
 
 
 
-    #STAR BOMBERS BLESSING NEEDS COMPLEX RULES
+
 
     star_castle_a_chest_3 = world.get_location("Star Castle A Chest 3")
     star_castle_a_chest_4 = world.get_location("Star Castle A Chest 4")
@@ -479,14 +506,14 @@ def set_all_location_rules(world: BombermanLand2World) -> None:
 
     sun_b_access = CanReachRegion("Sun B")
     circus_b_chest_2 = world.get_location("Circus B Chest 2")
-    world.set_rule(circus_b_chest_2,sun_b_access)
+    world.set_rule(circus_b_chest_2,sun_b_access & sun_tower_minigame_safety)
 
     star_c_access = CanReachRegion("Star C")
     moon12 = Has("Moon Piece", count=12)
     moontriple = Has("Moon Piece Trio")
     has_ruby = Has("Ruby Bomb")
     graveyard_puzzle = world.get_location("Graveyard Puzzle")
-    world.set_rule(graveyard_puzzle,has_ruby & has_aqua_bomb & moontriple & moon12 & star_c_access)
+    world.set_rule(graveyard_puzzle,has_ruby & has_aqua_bomb & moontriple & moon12 & star_c_access & sun_tower_minigame_safety)
 
     moon_c_access_back = CanReachRegion("Moon C Back")
     sun_a_north_access = CanReachRegion("Sun A North")
@@ -506,7 +533,9 @@ def set_all_location_rules(world: BombermanLand2World) -> None:
     sage_delivery = world.get_location("Deliver the Sage's Borrowed Hat")
     flute = Has("Flute")
     sage_hat = Has("Sage Hat")
-    world.set_rule(sage_pickup, flute & moon_e_access)
+    has_bomb = Has("Regular Bomb")
+    can_do_soccer = CanReachLocation("Win Soccer Competition")
+    world.set_rule(sage_pickup, flute & moon_e_access & (has_bomb | can_do_soccer))
     sage_pickup_done = CanReachLocation("Pickup the Sage's Borrowed Hat")
     world.set_rule(sage_delivery, sage_hat & sage_pickup_done)
 
@@ -519,10 +548,10 @@ def set_all_location_rules(world: BombermanLand2World) -> None:
     #Draco Bomber at peace?
 
 
-
-    bomberhouse_final = world.get_location("Bomberhouse Final Showdown")
-    lightning10 = Has("Lightning Piece", count=10)
-    world.set_rule(bomberhouse_final, lightning10)
+    if not world.options.require_final_boss:
+        bomberhouse_final = world.get_location("Bomberhouse Final Showdown")
+        lightning10 = Has("Lightning Piece", count=10)
+        world.set_rule(bomberhouse_final, lightning10)
     evil_palace_d_chest = world.get_location("Evil Palace D Chest")
     has_bomb = Has("Regular Bomb")
     world.set_rule(evil_palace_d_chest, has_bomb)
@@ -533,8 +562,10 @@ def set_all_location_rules(world: BombermanLand2World) -> None:
     circus_pray_heart = CanReachLocation("Aqua Circus Show/Pink Praying")
     basketbomb = Has("Basketball Bomb")
     basketball_competition = world.get_location("Win Basketball Competition")
-    world.set_rule(basketball_competition, basketbomb & circus_pray_heart)
-
+    if world.options.high_scores:
+        world.set_rule(basketball_competition, basketbomb & circus_pray_heart & triple7)
+    else:
+        world.set_rule(basketball_competition, basketbomb & circus_pray_heart)
     moon_e_chest = world.get_location("Moon E Chest")
     has_flute = Has("Flute")
     world.set_rule(moon_e_chest,has_flute & has_pot_bomb)
@@ -547,7 +578,10 @@ def set_all_location_rules(world: BombermanLand2World) -> None:
     #lightning piece star needs rule
     soccer_bomb = Has("Soccer Bomb")
     soccer_comp = world.get_location("Win Soccer Competition")
-    world.set_rule(soccer_comp,soccer_bomb)
+    if world.options.high_scores:
+        world.set_rule(soccer_comp,soccer_bomb & triple7)
+    else:
+        world.set_rule(soccer_comp,soccer_bomb)
     horse_done = CanReachLocation("Jack's Horse Returned")
     vsjack = world.get_location("Bomberhouse Vs Jack")
     world.set_rule(vsjack,horse_done & All_Star_Minigames)
@@ -566,15 +600,21 @@ def set_all_location_rules(world: BombermanLand2World) -> None:
     has_basketball = Has("Basketball Bomb")
     moon_a_access = CanReachRegion("Moon A")
     tall_hoop = world.get_location("Tall Basketball Hoop")
-    world.set_rule(tall_hoop, moon_a_access & has_basketball)
+    world.set_rule(tall_hoop, moon_a_access & has_basketball & sun_tower_minigame_safety)
     buried_chest_sun_b = world.get_location("Sun B Buried Chest")
     world.set_rule(buried_chest_sun_b,has_broom)
     fishing_comp = world.get_location("Win Fishing Competition")
-    world.set_rule(fishing_comp,sun_tower_minigame_safety & has_fishing_rod)
+    if world.options.high_scores:
+        world.set_rule(fishing_comp, sun_tower_minigame_safety & has_fishing_rod & triple6)
+    else:
+        world.set_rule(fishing_comp,sun_tower_minigame_safety & has_fishing_rod)
     sumo_comp = world.get_location("Win Sumo Competition")
     stamp6 = AtLeast(6, Cavern_Stamp_Access, Palace_Stamp_Access, Castle_Stamp_Access, Vortex_Stamp_Access, Waterfall_Stamp_Access, Cliff_Stamp_Access, Tent_Stamp_Access, Ocean_Stamp_Access, Tower_Stamp_Access, Graveyard_Stamp_Access)
     fish_done = CanReachLocation("Win Fishing Competition")
-    world.set_rule(sumo_comp, stamp6 & fish_done)
+    if world.options.high_scores:
+        world.set_rule(sumo_comp, stamp6 & fish_done & triple7)
+    else:
+        world.set_rule(sumo_comp, stamp6 & fish_done)
 
     #Lightning Piece Sun Trigger
     star_hat = Has("Star Hat")

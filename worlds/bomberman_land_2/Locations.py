@@ -191,6 +191,86 @@ LOCATION_NAME_TO_ID = {
     "Tower Stamp": 285,
     "Graveyard Stamp": 286,
     "All Stamps Collected and Turn in Found": 287,
+
+    "Jumping Rope High Score": 301,
+    "Unravel Revel High Score": 302,
+    "Acrobat Wheel High Score": 303,
+    "Unicycle Tilt High Score": 304,
+    "Carpet Ride High Score": 305,
+    "Shoot 'Em Up High Score": 306,
+    "Where'd It Go? High Score": 307,
+    "Skipping Stones High Score": 308,
+    "Bending Spoons High Score": 309,
+    "Puppet Master High Score": 310,
+    "Draw the Line High Score": 311,
+    "Soccer Striker High Score": 312,
+    "Slingshot Fling High Score": 313,
+    "Riding the Rails High Score": 314,
+    "Rafter Swing High Score": 315,
+    "Beyond Compare High Score": 316,
+    "Pogo Jumper High Score": 317,
+    "Count 'Em Up High Score": 318,
+    "Out of Sorts High Score": 319,
+    "Blown Fuse High Score": 320,
+    "Grid Riddle High Score": 321,
+    "You're the One High Score": 322,
+    "Dicey Ice High Score": 323,
+    "Up the Creek High Score": 324,
+    "Make it Count High Score": 325,
+    "Humpty Bomber High Score": 326,
+    "Got the Moves High Score": 327,
+    "Think Tank High Score": 328,
+    "Smooth Sailing High Score": 329,
+    "Seesaw Slider High Score": 330,
+    "Bomb Factory High Score": 331,
+    "Boom Tunes High Score": 332,
+    "Balance or Boom High Score": 333,
+    "Leaps and Bombs High Score": 334,
+    "Swim or Sink High Score": 335,
+    "Don't Fall High Score": 336,
+    "Rainin' Bombs High Score": 337,
+    "Bomb Throw High Score": 338,
+    "Bowling for Bombs High Score": 339,
+    "Reel 'Em In High Score": 340,
+    "Super Draw the Line High Score": 341,
+    "Super Soccer Striker High Score": 342,
+    "Super Boom Tunes High Score": 343,
+    "Super Ride the Rails High Score": 344,
+    "Super Smooth Sailing High Score": 345,
+
+    "Star Castle B Discovered": 400,
+    "Star Castle C Discovered": 401,
+    "Star Castle D Discovered": 402,
+    "Star A Discovered": 403,
+    "Star B Discovered": 404,
+    "Star C Discovered": 405,
+    "Star D Discovered": 406,
+    "Moon A Discovered": 407,
+    "Moon B Discovered": 408,
+    "Moon C Discovered": 409,
+    "Moon D Discovered": 410,
+    "Moon E Discovered": 411,
+    "Moon Circus A Discovered": 412,
+    "Moon Circus B Discovered": 413,
+    "Moon Circus C Discovered": 414,
+    "Sun A Discovered": 415,
+    "Sun B Discovered": 416,
+    "Sun C Discovered": 417,
+    "Sun D Discovered": 418,
+    "Sun Tower A Discovered": 419,
+    "Sun Tower B Discovered": 420,
+    "Sun Tower C Discovered": 421,
+    "Sun Tower D Discovered": 422,
+    "Earth A Discovered": 423,
+    "Earth B Discovered": 424,
+    "Earth C Discovered": 425,
+    "Earth D Discovered": 426,
+    "Evil Palace A Discovered": 427,
+    "Evil Palace B Discovered": 428,
+    "Evil Palace C Discovered": 429,
+    "Evil Palace D Discovered": 430,
+
+
 }
 
 
@@ -355,7 +435,7 @@ def create_regular_locations(world: BombermanLand2World) -> None:
     evil_palace_c_locations = get_location_names_with_ids(["Super Draw the Line", "Super Soccer Striker", "Super Boom Tunes", "Super Ride the Rails", "Super Smooth Sailing"])
     evil_palace_c.add_locations(evil_palace_c_locations, BombermanLand2Location)
 
-    evil_palace_d_locations = get_location_names_with_ids(["Bomberhouse Final Showdown", "Evil Palace D Chest"])
+    evil_palace_d_locations = get_location_names_with_ids(["Evil Palace D Chest"])
     evil_palace_d.add_locations(evil_palace_d_locations, BombermanLand2Location)
 
     heart_1_locations = get_location_names_with_ids(["Aqua Skipping Stones/Pink Puppet Master"])
@@ -372,6 +452,154 @@ def create_regular_locations(world: BombermanLand2World) -> None:
 
     heart_5_locations = get_location_names_with_ids(["Aqua Thief Bomber/Pink Dance Performance"])
     heart_5.add_locations(heart_5_locations, BombermanLand2Location)
+
+    if not world.options.require_final_boss:
+        evil_palace_d_locations = get_location_names_with_ids(["Bomberhouse Final Showdown"])
+        evil_palace_d.add_locations(evil_palace_d_locations, BombermanLand2Location)
+
+
+    if world.options.high_scores:
+        star_castle_a_stage_locations = get_location_names_with_ids(["Jumping Rope High Score", "Bending Spoons High Score"])
+        star_castle_a_stage.add_locations(star_castle_a_stage_locations, BombermanLand2Location)
+
+        star_aab_locations = get_location_names_with_ids(["Acrobat Wheel High Score", "Carpet Ride High Score"])
+        star_aab.add_locations(star_aab_locations, BombermanLand2Location)
+
+        star_c_locations = get_location_names_with_ids(["Shoot 'Em Up High Score", "Skipping Stones High Score", "Reel 'Em In High Score"])
+        star_c.add_locations(star_c_locations, BombermanLand2Location)
+
+        star_castle_b_locations = get_location_names_with_ids(["Where'd It Go? High Score", "Puppet Master High Score"])
+        star_castle_b.add_locations(star_castle_b_locations, BombermanLand2Location)
+
+        star_castle_c_locations = get_location_names_with_ids(["Draw the Line High Score", "Bowling for Bombs High Score"])
+        star_castle_c.add_locations(star_castle_c_locations, BombermanLand2Location)
+
+        moon_c_front_locations = get_location_names_with_ids(["Soccer Striker High Score", "Up the Creek High Score"])
+        moon_c_front.add_locations(moon_c_front_locations, BombermanLand2Location)
+
+        moon_d_locations = get_location_names_with_ids(["Slingshot Fling High Score"])
+        moon_d.add_locations(moon_d_locations, BombermanLand2Location)
+
+        moon_b_front_locations = get_location_names_with_ids(["Unicycle Tilt High Score"])
+        moon_b_front.add_locations(moon_b_front_locations, BombermanLand2Location)
+
+        moon_b_back_locations = get_location_names_with_ids(["Dicey Ice High Score", "Rainin' Bombs High Score"])
+        moon_b_back.add_locations(moon_b_back_locations, BombermanLand2Location)
+
+        moon_e_locations = get_location_names_with_ids(["Riding the Rails High Score", "Bomb Throw High Score"])
+        moon_e.add_locations(moon_e_locations, BombermanLand2Location)
+
+        circus_a_locations = get_location_names_with_ids(["Beyond Compare High Score"])
+        circus_a.add_locations(circus_a_locations, BombermanLand2Location)
+
+        circus_b_locations = get_location_names_with_ids(["Rafter Swing High Score", "Don't Fall High Score"])
+        circus_b.add_locations(circus_b_locations, BombermanLand2Location)
+
+        sun_a_north_locations = get_location_names_with_ids(["Pogo Jumper High Score", "Got the Moves High Score", "Leaps and Bombs High Score"])
+        sun_a_north.add_locations(sun_a_north_locations, BombermanLand2Location)
+
+        sun_b_locations = get_location_names_with_ids(["Smooth Sailing High Score", "Swim or Sink High Score"])
+        sun_b.add_locations(sun_b_locations, BombermanLand2Location)
+
+        sun_tower_a_locations = get_location_names_with_ids(["Count 'Em Up High Score", "Out of Sorts High Score"])
+        sun_tower_a.add_locations(sun_tower_a_locations, BombermanLand2Location)
+
+        sun_tower_b_locations = get_location_names_with_ids(["Grid Riddle High Score", "Humpty Bomber High Score"])
+        sun_tower_b.add_locations(sun_tower_b_locations, BombermanLand2Location)
+
+        sun_tower_c_locations = get_location_names_with_ids(["Bomb Factory High Score", "Balance or Boom High Score"])
+        sun_tower_c.add_locations(sun_tower_c_locations, BombermanLand2Location)
+
+        earth_a_locations = get_location_names_with_ids(["Unravel Revel High Score", "Think Tank High Score", "Boom Tunes High Score"])
+        earth_a.add_locations(earth_a_locations, BombermanLand2Location)
+
+        earth_b_locations = get_location_names_with_ids(["Make it Count High Score", "Seesaw Slider High Score"])
+        earth_b.add_locations(earth_b_locations, BombermanLand2Location)
+
+        earth_c_locations = get_location_names_with_ids(["Blown Fuse High Score", "You're the One High Score"])
+        earth_c.add_locations(earth_c_locations, BombermanLand2Location)
+
+        evil_palace_c_locations = get_location_names_with_ids(["Super Draw the Line High Score", "Super Soccer Striker High Score", "Super Boom Tunes High Score", "Super Ride the Rails High Score", "Super Smooth Sailing High Score"])
+        evil_palace_c.add_locations(evil_palace_c_locations, BombermanLand2Location)
+
+    if world.options.location_checks:
+        star_aab_locations = get_location_names_with_ids(["Star A Discovered", "Star B Discovered"])
+        star_aab.add_locations(star_aab_locations, BombermanLand2Location)
+
+        star_c_locations = get_location_names_with_ids(["Star C Discovered"])
+        star_c.add_locations(star_c_locations, BombermanLand2Location)
+
+        star_castle_b_locations = get_location_names_with_ids(["Star Castle B Discovered"])
+        star_castle_b.add_locations(star_castle_b_locations, BombermanLand2Location)
+
+        star_castle_d_locations = get_location_names_with_ids(["Star Castle D Discovered"])
+        star_castle_d.add_locations(star_castle_d_locations, BombermanLand2Location)
+
+        star_castle_c_locations = get_location_names_with_ids(["Star Castle C Discovered"])
+        star_castle_c.add_locations(star_castle_c_locations, BombermanLand2Location)
+
+        star_d_locations = get_location_names_with_ids(["Star D Discovered"])
+        star_d.add_locations(star_d_locations, BombermanLand2Location)
+
+        evil_key_room_locations = get_location_names_with_ids(["Moon Circus C Discovered"])
+        evil_key_room.add_locations(evil_key_room_locations, BombermanLand2Location)
+
+        moon_a_locations = get_location_names_with_ids(["Moon A Discovered", "Moon C Discovered", "Moon B Discovered"])
+        moon_a.add_locations(moon_a_locations, BombermanLand2Location)
+
+        moon_d_locations = get_location_names_with_ids(["Moon D Discovered"])
+        moon_d.add_locations(moon_d_locations, BombermanLand2Location)
+
+        moon_e_locations = get_location_names_with_ids(["Moon E Discovered"])
+        moon_e.add_locations(moon_e_locations, BombermanLand2Location)
+
+        circus_a_locations = get_location_names_with_ids(["Moon Circus A Discovered"])
+        circus_a.add_locations(circus_a_locations, BombermanLand2Location)
+
+        circus_b_locations = get_location_names_with_ids(["Moon Circus B Discovered"])
+        circus_b.add_locations(circus_b_locations, BombermanLand2Location)
+
+        sun_a_locations = get_location_names_with_ids(["Sun A Discovered"])
+        sun_a.add_locations(sun_a_locations, BombermanLand2Location)
+
+        sun_b_locations = get_location_names_with_ids(["Sun B Discovered"])
+        sun_b.add_locations(sun_b_locations, BombermanLand2Location)
+
+        minecart_locations = get_location_names_with_ids(["Sun D Discovered"])
+        minecart.add_locations(minecart_locations, BombermanLand2Location)
+
+        boat_locations = get_location_names_with_ids(["Sun C Discovered"])
+        boat.add_locations(boat_locations, BombermanLand2Location)
+
+        sun_tower_a_locations = get_location_names_with_ids(["Sun Tower A Discovered"])
+        sun_tower_a.add_locations(sun_tower_a_locations, BombermanLand2Location)
+
+        sun_tower_d_locations = get_location_names_with_ids(["Sun Tower B Discovered", "Sun Tower C Discovered", "Sun Tower D Discovered"])
+        sun_tower_d.add_locations(sun_tower_d_locations, BombermanLand2Location)
+
+        earth_a_locations = get_location_names_with_ids(["Earth A Discovered"])
+        earth_a.add_locations(earth_a_locations, BombermanLand2Location)
+
+        evil_palace_a_front_locations = get_location_names_with_ids(["Evil Palace A Discovered"])
+        evil_palace_a_front.add_locations(evil_palace_a_front_locations, BombermanLand2Location)
+
+        earth_b_locations = get_location_names_with_ids(["Earth B Discovered"])
+        earth_b.add_locations(earth_b_locations, BombermanLand2Location)
+
+        earth_d_locations = get_location_names_with_ids(["Earth D Discovered"])
+        earth_d.add_locations(earth_d_locations, BombermanLand2Location)
+
+        earth_c_locations = get_location_names_with_ids(["Earth C Discovered"])
+        earth_c.add_locations(earth_c_locations, BombermanLand2Location)
+
+        evil_palace_b_locations = get_location_names_with_ids(["Evil Palace B Discovered"])
+        evil_palace_b.add_locations(evil_palace_b_locations, BombermanLand2Location)
+
+        evil_palace_c_locations = get_location_names_with_ids(["Evil Palace C Discovered"])
+        evil_palace_c.add_locations(evil_palace_c_locations, BombermanLand2Location)
+
+        evil_palace_d_locations = get_location_names_with_ids(["Evil Palace D Discovered"])
+        evil_palace_d.add_locations(evil_palace_d_locations, BombermanLand2Location)
 
 def create_events(world: BombermanLand2World) -> None:
     star_c = world.get_region("Star C")

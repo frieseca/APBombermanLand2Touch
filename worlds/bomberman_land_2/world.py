@@ -2,6 +2,7 @@ from collections.abc import Mapping
 from typing import Any
 from worlds.AutoWorld import World
 from . import Items, Locations, Regions, Rules
+from . import Options as bombermanland2_options
 
 
 
@@ -12,7 +13,8 @@ class BombermanLand2World(World):
 
     game = "Bomberman Land Touch! 2"
 
-
+    options_dataclass = bombermanland2_options.BombermanLand2Options
+    options: bombermanland2_options.BombermanLand2Options
 
     location_name_to_id = Locations.LOCATION_NAME_TO_ID
     item_name_to_id = Items.ITEM_NAME_TO_ID
@@ -34,9 +36,8 @@ class BombermanLand2World(World):
 
     def get_filler_item_name(self) -> str:
         return Items.get_random_filler_item_name(self)
-"""
+
     def fill_slot_data(self) -> Mapping[str, Any]:
         return self.options.as_dict(
-
+            "high_scores", "require_final_boss", "location_checks", "extra_stars", "extra_moons", "extra_suns", "extra_earth", "extra_hearts", "extra_lightning", "extra_rainbows"
         )
-"""

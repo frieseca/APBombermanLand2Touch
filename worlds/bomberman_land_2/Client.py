@@ -1,6 +1,7 @@
 from os import supports_dir_fd
 from typing import TYPE_CHECKING
 
+import worlds.bomberman_land_2.Options
 from NetUtils import ClientStatus
 
 import worlds._bizhawk as bizhawk
@@ -120,9 +121,13 @@ class BombermanLand2Client(BizHawkClient):
         rainbow_count = sum(1 for n in items_received if n.item == 6) #counts rainbow pieces
         if rainbow_count > 5:
             rainbow_count = 5
+        if worlds.bomberman_land_2.Options.HighScores:
+            if rainbow_count == 5:
+                rainbow_count = rainbow_count - 1
+            if read_results[316] & 0x02:
+                rainbow_count = rainbow_count +1
         rainbow_mask = (1 << rainbow_count) - 1
         await bizhawk.write(ctx.bizhawk_ctx, [(0x20AE7BA, rainbow_mask.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
-
         lightning_count = sum(1 for n in items_received if n.item == 7)
         if lightning_count > 10:
             lightning_count = 10
@@ -139,10 +144,11 @@ class BombermanLand2Client(BizHawkClient):
 
     async def calc_tokens(self, ctx: "BizHawkClientContext", items_received, read_results) -> None:
         token_count = 0
-        for byte in read_results[268:312]:
-            if byte & 0x04:
-                token_count += 1
-        print("Tokens before minus:", token_count)
+        if not worlds.bomberman_land_2.Options.HighScores:
+            for byte in read_results[268:312]:
+                if byte & 0x04:
+                    token_count += 1
+        #print("Tokens before minus:", token_count)
         tokens_received = sum(1 for n in items_received if n.item == 8)  # counts tokens pieces
         token_count = token_count + tokens_received
         triple_received = sum(1 for n in items_received if n.item == 9) #counts triple tokens
@@ -221,12 +227,10 @@ class BombermanLand2Client(BizHawkClient):
                 (boatdone << 2) |
                 (stampsdone << 3)
         )
-        print("Tokens:", token_count)
+        #print("Tokens:", token_count)
         #INPUT STUFF FOR OTHER TICKETS
-        shop_blocker = read_results[322] | 0xC0
         await bizhawk.guarded_write(ctx.bizhawk_ctx, [(0x20AE8F3, shop_seen_byte.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)], [(0x20AE8F3, read_results[339].to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
         await bizhawk.write(ctx.bizhawk_ctx, [(0x20AE7C0, token_count.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
-        await bizhawk.write(ctx.bizhawk_ctx, [(0x20AE8E2, shop_blocker.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)])
 
 
     async def give_items(self, ctx: "BizHawkClientContext", items_received, read_results) -> None:
@@ -315,8 +319,8 @@ class BombermanLand2Client(BizHawkClient):
             (magnet<<3)|
             (aqua<<4)|
             (ruby<<5)|
-            (cart<<6)|
-            (boat<<7)
+            (1<<6)| #blocks shop
+            (1<<7) #blocks shop
         )
 
 
@@ -337,6 +341,12 @@ class BombermanLand2Client(BizHawkClient):
                         "cmd": "LocationChecks",
                         "locations": [minigame + 100]
                     }])
+            if worlds.bomberman_land_2.Options.HighScores:
+                if read_results[267 + minigame] & 0x04:
+                    await ctx.send_msgs([{
+                        "cmd": "LocationChecks",
+                        "locations": [minigame + 300]
+                    }])
 
     async def check_bomberhouses(self, ctx: "BizHawkClientContext", read_results) -> None:
         if read_results[313] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [245]}]) #bhouse star
@@ -345,7 +355,8 @@ class BombermanLand2Client(BizHawkClient):
         if read_results[313] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [246]}]) #bhouse star Jack
         if read_results[314] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [215]}]) #bhouse moon Queen
         if read_results[315] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [270]}]) #bhouse sun Ace
-        if read_results[316] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [230]}]) #bhouse final boss
+        if not worlds.bomberman_land_2.Options.RequireFinalBoss:
+            if read_results[316] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [230]}]) #bhouse final boss
 
     async def check_chests(self, ctx: "BizHawkClientContext", read_results) -> None:
         if read_results[82] & 0x08: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [201]}]) #Star Castle Chests 1-4
@@ -704,6 +715,38 @@ class BombermanLand2Client(BizHawkClient):
             writeblessing = read_results[179] & 0xDF
             await bizhawk.guarded_write(ctx.bizhawk_ctx,[(0x20AE853, writeblessing.to_bytes(1, "little"), BIZHAWK_ARM9_DOMAIN)], [(0x20AE853, read_results[179].to_bytes(1,"little"), BIZHAWK_ARM9_DOMAIN)])
 
+    async def check_discoveries(self, ctx: "BizHawkClientContext", items_received, read_results) -> None:
+        if read_results[212] & 0x10: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [400]}]) #Star Castle B
+        if read_results[212] & 0x20: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [401]}])
+        if read_results[212] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [402]}]) #Star Castle D
+        if read_results[212] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [403]}]) #Star A
+        if read_results[212] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [404]}])
+        if read_results[212] & 0x04: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [405]}])
+        if read_results[212] & 0x08: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [406]}]) #Star D
+        if read_results[213] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [407]}]) #Moon A
+        if read_results[213] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [408]}])
+        if read_results[213] & 0x04: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [409]}])
+        if read_results[213] & 0x08: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [410]}])
+        if read_results[213] & 0x10: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [411]}]) #Moon E
+        if read_results[213] & 0x20: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [412]}]) #Moon Circus A
+        if read_results[213] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [413]}])
+        if read_results[213] & 0x80: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [414]}]) #Moon Circus C
+        if read_results[214] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [415]}]) #Sun A
+        if read_results[214] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [416]}])
+        if read_results[214] & 0x04: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [417]}])
+        if read_results[214] & 0x08: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [418]}]) #Sun D
+        if read_results[214] & 0x10: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [419]}]) #Sun Tower A
+        if read_results[214] & 0x20: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [420]}])
+        if read_results[214] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [421]}])
+        if read_results[214] & 0x80: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [422]}]) #Sun Tower D
+        if read_results[215] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [423]}]) #Earth A
+        if read_results[215] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [424]}])
+        if read_results[215] & 0x04: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [425]}])
+        if read_results[215] & 0x08: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [426]}]) #Earth D
+        if read_results[215] & 0x10: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [400]}]) #Evil Palace A
+        if read_results[215] & 0x20: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [400]}])
+        if read_results[215] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [400]}])
+        if read_results[215] & 0x80: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [400]}]) #Evil Palace D
 
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
@@ -732,8 +775,6 @@ class BombermanLand2Client(BizHawkClient):
                 [(0x20AE7A0, 512, BIZHAWK_ARM9_DOMAIN)]
             ))[0]
 
-            #DONT FORGET TO BLOCK ALL OF THESE IF ALL SAVE DATA IS 0
-
             await self.check_minigames(ctx, save_data)
             await self.check_bomberhouses(ctx, save_data)
             await self.check_chests(ctx, save_data)
@@ -741,6 +782,8 @@ class BombermanLand2Client(BizHawkClient):
             await self.check_boat(ctx, save_data)
             await self.transport_access(ctx, ctx.items_received, save_data)
 
+            if worlds.bomberman_land_2.Options.LocationChecks:
+                await self.check_discoveries(ctx, ctx.items_received, save_data)
 
             await self.heart_handler(ctx, ctx.items_received, save_data)
             await self.distribute_pieces(ctx, ctx.items_received, save_data)

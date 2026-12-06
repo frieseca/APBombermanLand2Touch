@@ -150,6 +150,8 @@ def get_random_filler_item_name(world: BombermanLand2World) -> str:
 
 def create_item_with_correct_classification(world: BombermanLand2World, name: str) -> BombermanLand2Item:
     classification = DEFAULT_ITEM_CLASSIFICATIONS[name]
+    if name == "Triple Token" and world.options.high_scores:
+        classification = ItemClassification.progression
     return BombermanLand2Item(name,classification,ITEM_NAME_TO_ID[name],world.player)
 
 def create_all_items(world: BombermanLand2World) -> None:
@@ -222,8 +224,7 @@ def create_all_items(world: BombermanLand2World) -> None:
         world.create_item("Rainbow Piece"),
         world.create_item("Rainbow Piece"),
         world.create_item("Rainbow Piece"),
-        world.create_item("Rainbow Piece"),
-        world.create_item("Rainbow Piece"), #5 Rainbow Pieces
+        world.create_item("Rainbow Piece"), #4 Rainbow Pieces
         world.create_item("Lightning Piece"),
         world.create_item("Lightning Piece"),
         world.create_item("Lightning Piece"),
@@ -301,6 +302,41 @@ def create_all_items(world: BombermanLand2World) -> None:
         world.create_item("Tower Stamp Ink"),
         world.create_item("Graveyard Stamp Ink"),
     ]
+
+    if world.options.high_scores:
+        itempool.append(world.create_item("Triple Token"))
+        itempool.append(world.create_item("Triple Token"))
+        itempool.append(world.create_item("Triple Token"))
+        itempool.append(world.create_item("Triple Token")) #Create 4  more triple tokens. These are now progression items to pay for all tickets.
+
+    total_pieces_to_make = world.options.extra_stars + world.options.extra_moons + world.options.extra_suns + world.options.extra_earth + world.options.extra_hearts + world.options.extra_lightning + world.options.extra_rainbows
+    if world.options.high_scores and world.options.location_checks: #should have 45-4+31 = 72 items to add
+        if total_pieces_to_make > 72:
+            raise ValueError("Too many pieces to make. Maximum extra piece total is 72 for high score + location mode.")
+    elif world.options.location_checks: #should have 31 items to add
+        if total_pieces_to_make > 31:
+            raise ValueError("Too many pieces to make. Maximum extra piece total is 31 for location mode.")
+    elif world.options.high_scores: # should have 45-4=41 items to add
+        if total_pieces_to_make > 41:
+            raise ValueError("Too many pieces to make. Maximum extra piece total is 41 for high score mode.")
+    if world.options.high_scores or world.options.location_checks: #now that we are past error handling make all pieces
+        for i in range(world.options.extra_stars):
+            itempool.append(world.create_item("Star Piece"))
+        for i in range(world.options.extra_moons):
+            itempool.append(world.create_item("Moon Piece"))
+        for i in range(world.options.extra_suns):
+            itempool.append(world.create_item("Sun Piece"))
+        for i in range(world.options.extra_earth):
+            itempool.append(world.create_item("Earth Piece"))
+        for i in range(world.options.extra_hearts):
+            itempool.append(world.create_item("Heart Piece"))
+        for i in range(world.options.extra_lightning):
+            itempool.append(world.create_item("Lightning Piece"))
+        for i in range(world.options.extra_rainbows):
+            itempool.append(world.create_item("Rainbow Piece"))
+    if not world.options.require_final_boss:
+        itempool.append(world.create_item("Rainbow Piece"))
+
 
     number_of_items = len(itempool)
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))
