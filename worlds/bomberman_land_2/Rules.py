@@ -281,6 +281,21 @@ def set_all_location_rules(world: BombermanLand2World) -> None:
     Super_Ride_the_Rails_Access = CanReachLocation("Super Ride the Rails")
     Super_Smooth_Sailing_Access = CanReachLocation("Super Smooth Sailing")
 
+    if world.options.high_scores:
+        bomb_factory_high = world.get_location("Bomb Factory High Score")
+        count_em_up_high = world.get_location("Count 'Em Up High Score")
+        balance_or_boom_high = world.get_location("Balance or Boom High Score")
+        grid_riddle_high = world.get_location("Grid Riddle High Score")
+        humpty_bomber_high = world.get_location("Humpty Bomber High Score")
+        out_of_sorts_high = world.get_location("Out of Sorts High Score")
+        world.set_rule(bomb_factory_high,Bomb_Factory_Access)
+        world.set_rule(balance_or_boom_high,Balance_or_Boom_Access)
+        world.set_rule(count_em_up_high,Count_Em_Up_Access)
+        world.set_rule(grid_riddle_high,Grid_Riddle_Access)
+        world.set_rule(humpty_bomber_high,Humpty_Bomber_Access)
+        world.set_rule(out_of_sorts_high,Out_of_Sort_Access)
+
+
     All_Star_Minigames = (
             Jumping_Rope_Access &
             Acrobat_Wheel_Access &

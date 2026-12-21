@@ -39,7 +39,7 @@ class ExtraEarth(Range):
 class ExtraHearts(Range):
     display_name = "Extra Heart Pieces"
     range_start = 0
-    range_end = 10
+    range_end = 20
     default = 0
 
 class ExtraLightning(Range):
@@ -51,7 +51,7 @@ class ExtraLightning(Range):
 class ExtraRainbows(Range):
     display_name = "Extra Rainbow Pieces"
     range_start = 0
-    range_end = 10
+    range_end = 20
     default = 0
 
 @dataclass
