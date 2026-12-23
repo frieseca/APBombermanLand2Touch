@@ -6,6 +6,8 @@ from . import Options as bombermanland2_options
 
 
 
+
+
 class BombermanLand2World(World):
     """
     Bomberman Land 2 touch is epic sauce.

@@ -15,6 +15,8 @@ BIZHAWK_ARM9_DOMAIN = "ARM9 System Bus"
 
 
 
+
+
 class BombermanLand2Client(BizHawkClient):
     game = "Bomberman Land Touch! 2"
     system = "NDS"
@@ -121,7 +123,7 @@ class BombermanLand2Client(BizHawkClient):
         rainbow_count = sum(1 for n in items_received if n.item == 6) #counts rainbow pieces
         if rainbow_count > 5:
             rainbow_count = 5
-        if worlds.bomberman_land_2.Options.HighScores:
+        if ctx.slot_data["high_scores"]:
             if rainbow_count == 5:
                 rainbow_count = rainbow_count - 1
             if read_results[316] & 0x02:
@@ -144,7 +146,9 @@ class BombermanLand2Client(BizHawkClient):
 
     async def calc_tokens(self, ctx: "BizHawkClientContext", items_received, read_results) -> None:
         token_count = 0
-        if not worlds.bomberman_land_2.Options.HighScores:
+        print("we out this bitch")
+        if not ctx.slot_data["high_scores"]:
+            print("we in this bitch")
             for byte in read_results[268:312]:
                 if byte & 0x04:
                     token_count += 1
@@ -341,7 +345,7 @@ class BombermanLand2Client(BizHawkClient):
                         "cmd": "LocationChecks",
                         "locations": [minigame + 100]
                     }])
-            if worlds.bomberman_land_2.Options.HighScores:
+            if ctx.slot_data["high_scores"]:
                 if read_results[267 + minigame] & 0x04:
                     await ctx.send_msgs([{
                         "cmd": "LocationChecks",
@@ -355,7 +359,7 @@ class BombermanLand2Client(BizHawkClient):
         if read_results[313] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [246]}]) #bhouse star Jack
         if read_results[314] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [215]}]) #bhouse moon Queen
         if read_results[315] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [270]}]) #bhouse sun Ace
-        if not worlds.bomberman_land_2.Options.RequireFinalBoss:
+        if not ctx.slot_data["require_final_boss"]:
             if read_results[316] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [230]}]) #bhouse final boss
 
     async def check_chests(self, ctx: "BizHawkClientContext", read_results) -> None:
@@ -409,7 +413,8 @@ class BombermanLand2Client(BizHawkClient):
         if read_results[148] & 0x20: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [227]}]) #Draco Bomber at Peace
         if read_results[106] & 0x01: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [228]}]) #Find Evil Key
         if read_results[90] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [228]}]) #Find Evil Key
-        if read_results[170] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [233]}]) #Lightning Piece Moon
+        if read_results[170] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [233]}]) #Lightning Piece Moon Pink
+        if read_results[167] & 0x02: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [233]}]) #Lightning Piece Moon Aqua
         if read_results[92] & 0x80: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [234]}]) #Win Basketball Competition
         if read_results[194] & 0x10: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [239]}]) #Deliver the Sage's Borrowed Hat
         if read_results[182] & 0x40: await ctx.send_msgs([{"cmd": "LocationChecks", "locations": [240]}]) #Jack's Horse Returned
@@ -768,6 +773,8 @@ class BombermanLand2Client(BizHawkClient):
         return True
 
     async def game_watcher(self, ctx: "BizHawkClientContext") -> None:
+        if ctx.slot_data == None:
+            return
         try:
             # Read save data
             save_data = (await bizhawk.read(
@@ -782,7 +789,7 @@ class BombermanLand2Client(BizHawkClient):
             await self.check_boat(ctx, save_data)
             await self.transport_access(ctx, ctx.items_received, save_data)
 
-            if worlds.bomberman_land_2.Options.LocationChecks:
+            if ctx.slot_data["location_checks"]:
                 await self.check_discoveries(ctx, ctx.items_received, save_data)
 
             await self.heart_handler(ctx, ctx.items_received, save_data)
